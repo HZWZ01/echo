@@ -1,0 +1,28 @@
+name: Echo checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node tests/live.mjs --fixture
+      - run: node tests/smoke.mjs
+      - run: node tests/language.mjs
+      - run: node tests/long.mjs
+        env:
+          ECHO_ROUNDS: '3'
+      - run: node scripts/package-win.mjs
+      - run: node tests/package-win.mjs
