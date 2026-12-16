@@ -53,6 +53,13 @@ try {
   w = await launch();
   await w.click('.sheet-body');
   assert.equal(await w.innerText('.cm-content'), text);
+  fs.renameSync(file, file + '.moved');
+  await w.keyboard.press('Control+End');
+  await w.keyboard.insertText(' restored');
+  await w.waitForTimeout(900);
+  assert.equal(fs.readFileSync(file + '.moved', 'utf8'), text);
+  text += ' restored';
+  assert.equal(read(), text);
   fs.mkdirSync(file + '.pending');
   await w.keyboard.press('Control+End');
   await w.keyboard.insertText(' after');

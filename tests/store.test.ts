@@ -79,6 +79,20 @@ describe('Store', () => {
     expect(s.listGroups()).toEqual([]);
     expect(s.listDocs()[0].groupId).toBeUndefined();
   });
+  it('restores a moved draft but propagates other read failures', () => {
+    const store = new Store(tmp());
+    const { id } = store.newDoc();
+    const file = path.join(store.writingDir, id + '.md');
+    store.saveDoc(id, 'original');
+    fs.renameSync(file, file + '.moved');
+    store.saveDoc(id, 'continued');
+    expect(store.readDoc(id)).toBe('continued');
+    expect(fs.readFileSync(file + '.moved', 'utf8')).toBe('original');
+    fs.unlinkSync(file);
+    fs.mkdirSync(file);
+    expect(() => store.saveDoc(id, 'new')).toThrow();
+    expect(fs.existsSync(file + '.pending')).toBe(false);
+  });
   it('recovers a completed pending write separately and ignores torn temp files', () => {
     const dir = tmp(), store = new Store(dir);
     const { id } = store.newDoc();

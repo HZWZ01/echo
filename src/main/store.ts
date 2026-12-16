@@ -131,7 +131,13 @@ export class Store {
   /** Writes only when something changed, so merely opening a page keeps its modified time. */
   saveDoc(id: string, text: string) {
     const file = this.docFile(id);
-    if (fs.readFileSync(file, 'utf8') === text) {
+    let previous: string | undefined;
+    try { previous = fs.readFileSync(file, 'utf8'); }
+    catch (error) {
+      // A moved or deleted draft can be restored from the open editor.
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    if (previous === text) {
       // The writer may have undone the failed edit.
       if (fs.existsSync(file + '.pending')) fs.unlinkSync(file + '.pending');
       return;
