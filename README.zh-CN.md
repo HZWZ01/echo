@@ -2,6 +2,11 @@
 
 [English](README.md) · **简体中文**
 
+[![下载 Windows x64 免安装包](https://img.shields.io/badge/Download-Windows%20x64-31514e?style=flat)](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip)
+[![v0.3.0 Public Preview](https://img.shields.io/badge/preview-v0.3.0-805529)](https://github.com/HZWZ01/echo/releases/tag/v0.3.0)
+[![Windows CI](https://github.com/HZWZ01/echo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HZWZ01/echo/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-56677a)](LICENSE)
+
 为自己写作，另一股思绪偶尔在页边浮现。
 
 ![书写时，回声在页边浮现又褪去](docs/media/echo.gif)
@@ -20,7 +25,9 @@ Echo 是一个本地优先的桌面写作环境，用来试验一种“环境式
 
 ## Windows x64 免安装预览版
 
-在 **Releases → v0.3.0 → Assets** 下载 `Echo-0.3.0-win-x64.zip` 和配套的 `.sha256` 文件。程序未签名。在下载目录中打开 PowerShell，执行以下命令核对文件。
+[下载 Windows x64 免安装包](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip) · [SHA-256 校验文件](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip.sha256)
+
+程序未签名。在下载目录中打开 PowerShell，执行以下命令核对文件。
 
 ```powershell
 (Get-FileHash .\Echo-0.3.0-win-x64.zip -Algorithm SHA256).Hash -eq ((Get-Content .\Echo-0.3.0-win-x64.zip.sha256 -Raw) -split '\s+')[0]

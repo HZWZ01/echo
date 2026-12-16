@@ -2,6 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+[![Download for Windows x64](https://img.shields.io/badge/Download-Windows%20x64-31514e?style=flat)](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip)
+[![v0.3.0 Public Preview](https://img.shields.io/badge/preview-v0.3.0-805529)](https://github.com/HZWZ01/echo/releases/tag/v0.3.0)
+[![Windows CI](https://github.com/HZWZ01/echo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HZWZ01/echo/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-56677a)](LICENSE)
+
 Write for yourself. A thought may surface in the margin.
 
 ![Writing in Echo while a margin note appears and fades](docs/media/echo.gif)
@@ -20,7 +25,9 @@ The screenshots pair an illustrative note with a passage from Lewis Carroll’s 
 
 ## Windows x64 preview
 
-In **Releases → v0.3.0 → Assets**, choose `Echo-0.3.0-win-x64.zip` and its `.sha256` file. The executable is unsigned. Check the digest in PowerShell from your download folder.
+[Download the Windows x64 ZIP](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip) · [SHA-256 checksum](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip.sha256)
+
+The executable is unsigned. Check the digest in PowerShell from your download folder.
 
 ```powershell
 (Get-FileHash .\Echo-0.3.0-win-x64.zip -Algorithm SHA256).Hash -eq ((Get-Content .\Echo-0.3.0-win-x64.zip.sha256 -Raw) -split '\s+')[0]
