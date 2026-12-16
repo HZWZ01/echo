@@ -52,7 +52,7 @@ These are starting values, waiting to be tuned by real experience.
 
 Visual quiet is not the same as psychological quiet. Questions, interpretations of the writer, and a pile of unread messages all create a pressure to "respond". What Echo does about it:
 
-- The instructions require the model **not to address the writer** (no "you"), not to praise, comfort, summarise or advise, and not to interpret through a psychological or therapeutic frame. `parseReply` drops any echo that begins in the second person.
+- The instructions require the model **not to address the writer** (no "you"), not to praise, comfort, summarise or advise, and not to interpret through a psychological or therapeutic frame. `parseReply` checks the entire reply for specified English and Chinese second-person terms and discards matches. Quotations are checked separately.
 - Statements and images are preferred; questions should be rare. Questions are set in italics, so they read more like something left hanging in the air.
 - **Echoes fade on their own** (10 minutes by default; 3 or 30 can be chosen). Not responding is the norm, and nothing piles up. Clicking an echo "keeps" it; clicking again lets it fade.
 - There is no reply box. The AI never modifies the body text.
@@ -67,7 +67,7 @@ This is closer than a two-column chat to "two people thinking separately in the 
 
 Knowing someone is reading changes how one writes (one starts "writing for it"). This cannot be removed entirely. What can be done is to keep "is it watching?" always clear and under control:
 
-- `⌘.` pauses with one key. During a pause Echo keeps saving locally and starts no new inference. After resuming, earlier text may still enter the context.
+- Press `Ctrl+.` (`⌘.` on macOS) to pause. During a pause Echo keeps saving locally and starts no new inference. After resuming, earlier text may still enter the context.
 - "**What was sent**" in the menu lists the last 20 considerations one by one: time, source, result (silence / echo / error / skipped) and the **full text** that left the computer.
 - The default source is the local mock: unless a real model is connected, nothing leaves the computer.
 
@@ -136,10 +136,9 @@ Other sources: API keys for OpenAI, Anthropic Claude and a range of OpenAI-compa
 - The mock's echoes are assembled from templates. They convey rhythm and placement but **cannot be used to judge content quality**.
 - An echo can only be anchored to a quote from the text as it was when the echo was made. If the passage is heavily rewritten and the quote disappears, the echo falls back to an approximate position.
 - In narrow windows the margins become very narrow; there is no dedicated narrow or single-column layout yet.
-- There is no installer yet (`npm start` runs it directly).
+- Windows x64 has an unsigned portable ZIP. Other platforms require running from source.
 - No long-term memory or cross-page association; recollection only happens within a single page.
-- The interface is in Chinese only.
-- Shortcut hints show `⌘`; on Windows and Linux use `Ctrl`.
+- The interface supports Simplified Chinese and English.
 
 ## Open questions (to be answered by real use)
 

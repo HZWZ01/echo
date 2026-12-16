@@ -139,7 +139,7 @@ Linux:   ~/.config/echo/
 
 ## 许可
 
-Echo 以 [MIT 许可](LICENSE) 发布。界面目前只有中文。随应用附带的字体：霞鹜文楷（LXGW WenKai）和 Caveat 使用 SIL Open Font License 1.1，lxgw-wenkai-webfont 打包使用 MIT 许可，原文见 `src/renderer/public/licenses/`。
+Echo 以 [MIT 许可](LICENSE) 发布。随应用附带的字体：霞鹜文楷（LXGW WenKai）和 Caveat 使用 SIL Open Font License 1.1，lxgw-wenkai-webfont 打包使用 MIT 许可，原文见 `src/renderer/public/licenses/`。
 
 ## 开发
 

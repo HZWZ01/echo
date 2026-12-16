@@ -19,6 +19,9 @@ try {
   const app = path.join(root, 'resources/app');
   const meta = JSON.parse(fs.readFileSync(path.join(app, 'package.json')));
   assert.equal(meta.version, version);
+  const html = fs.readFileSync(path.join(app, 'dist/renderer/index.html'), 'utf8');
+  assert.match(html, /connect-src 'self'"/);
+  assert.doesNotMatch(html, /ws:\/\/localhost/);
   assert.match(meta.author, /@users\.noreply\.github\.com>/);
   for (const name of ['LICENSE', 'LICENSES.chromium.html', 'LICENSE-Echo.txt', 'ThirdPartyNotices.txt', 'PRIVACY.md', 'CHANGELOG.md']) {
     assert.ok(fs.statSync(path.join(root, name)).size, name);
