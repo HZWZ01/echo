@@ -2,8 +2,8 @@
 
 [English](README.md) · **简体中文**
 
-[![下载 Windows x64 免安装包](https://img.shields.io/badge/Download-Windows%20x64-31514e?style=flat)](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip)
-[![v0.3.0 Public Preview](https://img.shields.io/badge/preview-v0.3.0-805529)](https://github.com/HZWZ01/echo/releases/tag/v0.3.0)
+[![下载 Windows x64 免安装包](https://img.shields.io/badge/Download-Windows%20x64-31514e?style=flat)](https://github.com/HZWZ01/echo/releases/download/v0.3.1/Echo-0.3.1-win-x64.zip)
+[![v0.3.1 Public Preview](https://img.shields.io/badge/preview-v0.3.1-805529)](https://github.com/HZWZ01/echo/releases/tag/v0.3.1)
 [![Windows CI](https://github.com/HZWZ01/echo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HZWZ01/echo/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-56677a)](LICENSE)
 
@@ -25,12 +25,12 @@ Echo 是一个本地优先的桌面写作环境，用来试验一种“环境式
 
 ## Windows x64 免安装预览版
 
-[下载 Windows x64 免安装包](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip) · [SHA-256 校验文件](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip.sha256)
+[下载 Windows x64 免安装包](https://github.com/HZWZ01/echo/releases/download/v0.3.1/Echo-0.3.1-win-x64.zip) · [SHA-256 校验文件](https://github.com/HZWZ01/echo/releases/download/v0.3.1/Echo-0.3.1-win-x64.zip.sha256)
 
 程序未签名。在下载目录中打开 PowerShell，执行以下命令核对文件。
 
 ```powershell
-(Get-FileHash .\Echo-0.3.0-win-x64.zip -Algorithm SHA256).Hash -eq ((Get-Content .\Echo-0.3.0-win-x64.zip.sha256 -Raw) -split '\s+')[0]
+(Get-FileHash .\Echo-0.3.1-win-x64.zip -Algorithm SHA256).Hash -eq ((Get-Content .\Echo-0.3.1-win-x64.zip.sha256 -Raw) -split '\s+')[0]
 ```
 
 结果为 `True` 后，完整解压 ZIP 并打开 **Echo.exe**。无需安装 Node.js。文稿和偏好保存在本机应用数据目录，启动前请关闭其他 Echo 实例。
@@ -43,7 +43,7 @@ Echo 是一个本地优先的桌面写作环境，用来试验一种“环境式
 
 推荐 Node.js 24 LTS，支持范围见 `package.json`。
 
-[0.3.0 更新记录](CHANGELOG.md) · [隐私说明](PRIVACY.md) · [安全问题反馈](SECURITY.md)
+[0.3.1 更新记录](CHANGELOG.md) · [隐私说明](PRIVACY.md) · [安全问题反馈](SECURITY.md)
 
 ```bash
 npm ci

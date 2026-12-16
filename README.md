@@ -2,8 +2,8 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-[![Download for Windows x64](https://img.shields.io/badge/Download-Windows%20x64-31514e?style=flat)](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip)
-[![v0.3.0 Public Preview](https://img.shields.io/badge/preview-v0.3.0-805529)](https://github.com/HZWZ01/echo/releases/tag/v0.3.0)
+[![Download for Windows x64](https://img.shields.io/badge/Download-Windows%20x64-31514e?style=flat)](https://github.com/HZWZ01/echo/releases/download/v0.3.1/Echo-0.3.1-win-x64.zip)
+[![v0.3.1 Public Preview](https://img.shields.io/badge/preview-v0.3.1-805529)](https://github.com/HZWZ01/echo/releases/tag/v0.3.1)
 [![Windows CI](https://github.com/HZWZ01/echo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HZWZ01/echo/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-56677a)](LICENSE)
 
@@ -25,12 +25,12 @@ The screenshots pair an illustrative note with a passage from Lewis Carroll’s 
 
 ## Windows x64 preview
 
-[Download the Windows x64 ZIP](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip) · [SHA-256 checksum](https://github.com/HZWZ01/echo/releases/download/v0.3.0/Echo-0.3.0-win-x64.zip.sha256)
+[Download the Windows x64 ZIP](https://github.com/HZWZ01/echo/releases/download/v0.3.1/Echo-0.3.1-win-x64.zip) · [SHA-256 checksum](https://github.com/HZWZ01/echo/releases/download/v0.3.1/Echo-0.3.1-win-x64.zip.sha256)
 
 The executable is unsigned. Check the digest in PowerShell from your download folder.
 
 ```powershell
-(Get-FileHash .\Echo-0.3.0-win-x64.zip -Algorithm SHA256).Hash -eq ((Get-Content .\Echo-0.3.0-win-x64.zip.sha256 -Raw) -split '\s+')[0]
+(Get-FileHash .\Echo-0.3.1-win-x64.zip -Algorithm SHA256).Hash -eq ((Get-Content .\Echo-0.3.1-win-x64.zip.sha256 -Raw) -split '\s+')[0]
 ```
 
 If the result is `True`, extract the entire ZIP and open **Echo.exe**. Close other copies first. No Node.js installation is needed. Writing and preferences use the local application data folder.
@@ -41,7 +41,7 @@ The empty home page has a replayable offline example. Try **Write your first pag
 
 Use Node.js 24 LTS. The supported version ranges are in `package.json`.
 
-[Changes in 0.3.0](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
+[Changes in 0.3.1](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md)
 
 ```bash
 npm ci

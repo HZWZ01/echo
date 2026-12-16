@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.1 · Public preview
+
+- ChatGPT sign-in validates the response before saving background consent.
+- If an open Markdown file is moved or deleted, the next save recreates it at its original path. Other save errors still block closing.
+- Switching pages keeps late echoes on their original page. Packaged builds no longer allow the development WebSocket.
+- Echo requests at most 2,048 output tokens per generation. Some reasoning models may reach the limit and return no echo. Compatible services may enforce limits differently.
+
+**Windows x64** — Close Echo, extract the ZIP into a new folder and run Echo.exe. The executable is unsigned. Your existing profile stays in place. Use the attached SHA-256 file to verify the ZIP.
+
+## 0.3.1 · 公开预览版
+
+- ChatGPT 登录验证成功后才记录后台使用授权。
+- 编辑中的 Markdown 文件被移动或删除后，下次保存会在原路径重建。其他保存错误仍会阻止关窗。
+- 切页后，迟到的回声不会出现在新页。发行包已移除开发用的 WebSocket 权限。
+- 每次生成请求最多 2,048 个输出 token。推理模型可能耗尽额度而没有回声，兼容服务的实际限制可能不同。
+
+**Windows x64** — 关闭旧版，将 ZIP 解压到新文件夹，运行 Echo.exe。程序未签名，沿用现有数据目录。可用随附的 SHA-256 文件核对压缩包。
+
 ## 0.3.0 · Public preview
 
 The first public preview brings together the writing experience and stability work from the private previews. Write on a ruled page, keep or dismiss a thought in the margin, and revisit earlier pages. The interface supports English and Simplified Chinese. The offline example needs no account.
