@@ -29,7 +29,7 @@ async function once(
     method: 'POST', redirect: 'error',
     signal,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, input, store: false, stream: true }),
+    body: JSON.stringify({ model, input, store: false, stream: true, max_output_tokens: 2048 }),
   });
   if (!res.ok || !res.body) {
     let code: string | undefined;

@@ -94,6 +94,7 @@ describe('API-key sources', () => {
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer k');
     const body = JSON.parse(String(init.body));
     expect(init.redirect).toBe('error');
+    expect(body.max_tokens).toBe(2048);
     expect(body.model).toBe('MiniMax-M4');
     expect(body.messages).toEqual([{ role: 'system', content: 'rules' }, { role: 'user', content: 'page' }]);
   });

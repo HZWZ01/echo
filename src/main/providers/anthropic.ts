@@ -36,7 +36,7 @@ export class AnthropicProvider extends KeyedProvider {
       msg = await this.sdk().beta.messages.create(
         {
           model,
-          max_tokens: 16000,
+          max_tokens: 2048,
           system: prompt.instructions,
           messages: [{ role: 'user', content: prompt.user }],
           ...(fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),

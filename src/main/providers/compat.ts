@@ -90,6 +90,7 @@ export class CompatProvider extends KeyedProvider {
       body: JSON.stringify({
         model,
         stream: false,
+        max_tokens: 2048,
         messages: [
           { role: 'system', content: prompt.instructions },
           { role: 'user', content: prompt.user },

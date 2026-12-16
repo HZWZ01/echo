@@ -27,6 +27,7 @@ it('handles CRLF events and rejects a truncated stream', async () => {
   vi.stubGlobal('fetch', fetch);
   await expect(respond('test', prompt, 'fixture', options.signal)).rejects.toThrow(/without response.completed/);
   expect(await respond('test', prompt, 'fixture', options.signal)).toBe('hello');
+  expect(JSON.parse(fetch.mock.calls[0][1].body).max_output_tokens).toBe(2048);
 });
 
 it.each([
@@ -70,8 +71,10 @@ it('cannot restore a signed-out session during token refresh', async () => {
 it.each([['max_tokens', 'length'], ['refusal', 'refusal']])('rejects Anthropic %s', async (reason, code) => {
   const p = new AnthropicProvider(store());
   p.setKey('fixture');
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json({
+  const fetch = vi.fn().mockResolvedValue(Response.json({
     stop_reason: reason, content: [{ type: 'text', text: 'partial' }],
-  })));
+  }));
+  vi.stubGlobal('fetch', fetch);
   await expect(p.generate(prompt, options)).rejects.toMatchObject({ code });
+  expect(JSON.parse(fetch.mock.calls[0][1].body).max_tokens).toBe(2048);
 });
