@@ -45,6 +45,13 @@ function setup(reply: () => Promise<string>, delay?: (signal: AbortSignal) => Pr
 }
 
 describe('Companion', () => {
+  it('ignores a delayed leave for the previous page', async () => {
+    const t = setup(async () => 'null');
+    t.c.snapshot({ docId: 'd', text, cursor: text.length, lastInputAt: t.now() });
+    t.c.leave('previous');
+    await t.c.tick();
+    expect(t.calls()).toBe(1);
+  });
   it('keeps distinct earlier and current offsets when a draft is excluded', async () => {
     const t = setup(async () => JSON.stringify({ kind: 'recollection', text: 'A second reading.',
       anchor: 'rain falls', earlierAnchor: 'sun shines' }));

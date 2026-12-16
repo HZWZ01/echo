@@ -146,7 +146,7 @@ export function Drawer(p: Props) {
           <section>
             <label className="toggle">
               <input type="checkbox" checked={p.settings.observing} onChange={(e) => p.patch({ observing: e.target.checked })} />
-              {tr("允许旁观", "Allow observation")} <kbd>⌘.</kbd>
+              {tr("允许旁观", "Allow observation")} <kbd>{navigator.platform.startsWith('Mac') ? '⌘.' : 'Ctrl .'}</kbd>
             </label>
             <p className="note">{tr("暂停期间不向模型发送文字。恢复旁观后，期间写下的内容也可能成为上下文。", "When paused, Echo sends no text to the model. After you resume, writing from the pause can become context.")}</p>
 

@@ -72,6 +72,12 @@ ok(editorText.includes('河流不是同一条河流') && !echoes.some((e) => edi
 
 await win.waitForTimeout(4500);
 await shot(win, 'writing-with-echoes.png');
+await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('echo', {
+  id: 'stale-page', docId: 'another', anchor: '河流', anchorOffset: 0, provider: 'mock',
+  kept: true, createdAt: Date.now(), kind: 'association', text: 'Unrelated margin',
+}));
+await win.waitForTimeout(150);
+ok(await win.locator('[data-echo="stale-page"]').count() === 0, 'late echoes from another page are ignored');
 
 // The forming paragraph is never sent.
 const log = await win.evaluate(() => window.echo.lastConsiderations());

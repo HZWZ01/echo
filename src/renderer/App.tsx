@@ -38,6 +38,7 @@ export function App() {
   const [now, setNow] = useState(Date.now());
   const sides = useRef(new Map<string, number>());
   const spans = useRef(new Map<string, Span>());
+  const activeId = useRef<string | null>(null);
   const frame = useRef(0);
   const layout = useRef<() => void>(() => {});
   const [hovered, setHovered] = useState<string | null>(null);
@@ -69,6 +70,7 @@ export function App() {
     textRef.current = d.text;
     cursorRef.current = d.text.length;
     lastInputRef.current = Date.now();
+    activeId.current = d.meta.id;
     setMeta(d.meta);
     setInitial(d.text);
     setEchoes(d.echoes);
@@ -82,6 +84,7 @@ export function App() {
       applyTheme(s.theme);
     });
     const offEcho = window.echo.onEcho((e) => {
+      if (activeId.current !== e.docId) return;
       setNow(Date.now());
       setEchoes((xs) => [...xs, e]);
     });
@@ -121,7 +124,7 @@ export function App() {
       }
       setDrawer(false);
       setFileError(null);
-      if (target === 'home') setMeta(null);
+      if (target === 'home') { activeId.current = null; setMeta(null); }
       else if (!await load(target === 'new' ? window.echo.newDoc() : window.echo.openDoc(id!))) return;
       // Only discard an empty page after its replacement has opened successfully.
       if (meta) await window.echo.leaveDoc(meta.id);
@@ -201,6 +204,10 @@ export function App() {
     },
     [scheduleSnapshot],
   );
+  useLayoutEffect(() => () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+  }, [meta?.id]);
   const onGeometry = useCallback(() => {
     if (frame.current || !marginRef.current?.childElementCount) return;
     frame.current = requestAnimationFrame(() => {
@@ -250,7 +257,7 @@ export function App() {
   useEffect(() => setSource(null), [meta?.id]);
   const fadeMs = (prefs?.fadeSeconds ?? 600) * 1000;
   const op = (e: Echo) => opacityOf(e, now, fadeMs, reviewing, staleAt[e.id]);
-  const visible = echoes.filter((e) => op(e) > 0);
+  const visible = echoes.filter((e) => e.docId === meta?.id && op(e) > 0);
 
   const fading = useRef(new Set<string>());
   useEffect(() => {
@@ -311,8 +318,9 @@ export function App() {
     const wide = window.matchMedia('(min-width: 961px)').matches;
     const byId = new Map(visible.map(e => [e.id, e]));
     const placed = items
-      .map((el) => {
-        const e = byId.get(el.dataset.echo!)!;
+      .flatMap((el) => {
+        const e = byId.get(el.dataset.echo ?? '');
+        if (!e || e.docId !== meta?.id) return [];
         const pos = range(e.id, e.anchor, e.anchorOffset)?.from ?? Math.min(e.anchorOffset, doc.length);
         // Position beside the wrapped visual line when CodeMirror has rendered it.
         const rect = view.coordsAtPos(pos);
@@ -465,7 +473,7 @@ export function App() {
         className={`presence-dot ${settings.observing ? 'on' : 'off'}${prefs?.formingEcho ? ' experimental' : ''}`}
         onClick={() => patchSettings({ observing: !settings.observing })}
         title={
-          (settings.observing ? tr("正在旁观 · 点击或 ⌘. 暂停", "Observing · click to pause") : tr("已暂停 · 点击或 ⌘. 继续", "Paused · click to resume")) +
+          (settings.observing ? tr("正在旁观 · 点击暂停", "Observing · click to pause") : tr("已暂停 · 点击继续", "Paused · click to resume")) +
           (prefs?.formingEcho ? tr("\n实验：停顿时也可能回应正在写的段落", "\nExperimental echoes on unfinished paragraphs are enabled") : '')
         }
         aria-label={settings.observing ? 'Pause observing' : 'Resume observing'}

@@ -94,7 +94,7 @@ else app.whenReady().then(() => {
   ipcMain.handle('setDocGroup', (_e, docId: string, groupId: string | null) => store.setDocGroup(docId, groupId));
   ipcMain.handle('openDoc', (_e, id: string) => openDoc(id));
   ipcMain.handle('leaveDoc', (_e, id: string) => {
-    companion.leave();
+    companion.leave(id);
     store.discardIfEmpty(id);
   });
   ipcMain.handle('trashDoc', (_e, id: string) => store.trashDoc(id));

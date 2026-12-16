@@ -66,7 +66,8 @@ export class Companion {
   }
 
   /** No page is open (home screen): nothing to observe. */
-  leave() {
+  leave(docId?: string) {
+    if (docId !== undefined && docId !== this.snap?.docId) return;
     this.snap = null;
     this.resetForDoc();
   }
