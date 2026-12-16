@@ -20,13 +20,14 @@ import type { BuiltPrompt } from '../../shared/prompt';
 import { listModels, OPENAI_API_BASE, respond } from './responses';
 
 const ISSUER = 'https://auth.openai.com';
-const DISCOVERY = `${ISSUER}/.well-known/openid-configuration`;
-const FALLBACK = {
+// Pinned OpenID metadata from https://auth.openai.com/.well-known/openid-configuration.
+// No network response may select the browser destination, key server or token recipient.
+const endpoints = {
   issuer: ISSUER,
   authorization_endpoint: `${ISSUER}/api/accounts/authorize`,
   token_endpoint: `${ISSUER}/api/accounts/oauth/token`,
   jwks_uri: `${ISSUER}/.well-known/jwks.json`,
-  revocation_endpoint: undefined as string | undefined,
+  revocation_endpoint: ISSUER + '/api/accounts/oauth/revoke',
 };
 const SCOPES = 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct';
 const PLAN_SCOPE = 'chatgpt.tokens.use.direct';
@@ -59,7 +60,7 @@ function decodeJwtPart(s: string): any {
 export class ChatGPTProvider implements Provider {
   id = 'chatgpt' as const;
   remote = true;
-  private discovery: typeof FALLBACK | null = null;
+  private signingIn = false;
   private refreshing: Promise<SessionRecord> | null = null;
 
   constructor(
@@ -94,21 +95,6 @@ export class ChatGPTProvider implements Provider {
     }
     return id;
   }
-  private async endpoints() {
-    if (this.discovery) return this.discovery;
-    try {
-      const r = await fetch(DISCOVERY, { signal: AbortSignal.timeout(15000) });
-      if (r.ok) {
-        const j: any = await r.json();
-        this.discovery = { ...FALLBACK, ...j };
-        return this.discovery!;
-      }
-    } catch {
-      /* fall through */
-    }
-    return FALLBACK;
-  }
-
   async status() {
     const s = this.session();
     if (!s) return { id: this.id, ready: false, label: 'ChatGPT (Plus / Pro plan)', detail: 'not signed in' };
@@ -123,9 +109,17 @@ export class ChatGPTProvider implements Provider {
   }
 
   /** Full interactive sign-in. Opens the system browser. */
-  async signIn(): Promise<void> {
+  async signIn(approved: boolean): Promise<void> {
+    if (approved !== true) throw new ProviderError('Explicit agreement required', 'consent');
+    if (this.signingIn) throw new ProviderError('Sign-in already in progress', 'busy');
+    this.signingIn = true;
+    try { await this.authorize(); }
+    finally { this.signingIn = false; }
+  }
+
+  private async authorize() {
     this.models = undefined;
-    const ep = await this.endpoints();
+    const ep = endpoints;
     const issued = this.secrets.get('chatgpt-client-id');
     const clientIdForAuthorize = issued ?? 'dynamic_agent_client';
     const hostId = this.hostId();
@@ -153,16 +147,17 @@ export class ChatGPTProvider implements Provider {
       const prev = this.session();
       if (prev?.email) q.set('login_hint', prev.email);
 
-      const cb = waitForCallback(server, 5 * 60_000);
-      await this.openExternal(`${ep.authorization_endpoint}?${q}`);
-      const params = await cb;
-
-      if (params.get('state') !== state) throw new ProviderError('State mismatch; sign-in aborted', 'state');
+      const [params] = await Promise.all([
+        waitForCallback(server, state, 5 * 60_000),
+        this.openExternal(ep.authorization_endpoint + '?' + q),
+      ]);
+      if (params.has('iss') && params.get('iss') !== ISSUER)
+        throw new ProviderError('Invalid callback issuer', 'issuer');
       if (params.get('error')) throw new ProviderError(`Sign-in ${params.get('error')}`, params.get('error')!);
       const code = params.get('code');
       if (!code) throw new ProviderError('No authorization code returned', 'no-code');
       const clientId = params.get('client_id') ?? issued;
-      if (!clientId || clientId === 'dynamic_agent_client')
+      if ((issued && clientId !== issued) || !clientId || clientId === 'dynamic_agent_client')
         throw new ProviderError('No issued client ID returned by registration', 'no-client-id');
 
       const tok = await this.tokenRequest(ep.token_endpoint, {
@@ -177,6 +172,8 @@ export class ChatGPTProvider implements Provider {
       const scopes = String(tok.scope ?? params.get('scope') ?? '')
         .split(/[\s+]+/)
         .filter(Boolean);
+      if (!scopes.includes(PLAN_SCOPE))
+        throw new ProviderError('Signed in, but ChatGPT plan usage was not granted (Plus or Pro required).', 'no-plan-scope');
       this.models = undefined;
       this.save({
         email: claims.email,
@@ -192,10 +189,9 @@ export class ChatGPTProvider implements Provider {
         scopes,
         saved_at: Date.now(),
       });
-      if (!scopes.includes(PLAN_SCOPE))
-        throw new ProviderError('Signed in, but ChatGPT plan usage was not granted (Plus or Pro required).', 'no-plan-scope');
     } finally {
       server.close();
+      server.closeAllConnections();
     }
   }
 
@@ -204,7 +200,7 @@ export class ChatGPTProvider implements Provider {
     const s = this.session();
     this.secrets.delete('chatgpt-session');
     if (s) {
-      const ep = await this.endpoints();
+      const ep = endpoints;
       if (ep.revocation_endpoint) {
         try {
           await fetch(ep.revocation_endpoint, {
@@ -231,22 +227,28 @@ export class ChatGPTProvider implements Provider {
     return j;
   }
 
-  private async verifyIdToken(idToken: string, clientId: string, nonce: string, ep: typeof FALLBACK) {
+  private async verifyIdToken(idToken: string, clientId: string, nonce: string, ep: typeof endpoints) {
+    if (typeof idToken !== 'string' || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(idToken))
+      throw new ProviderError('Malformed id_token', 'invalid-token');
     const [h, p, sig] = idToken.split('.');
     const header = decodeJwtPart(h);
     const claims = decodeJwtPart(p);
-    const jwks: any = await (await fetch(ep.jwks_uri, { signal: AbortSignal.timeout(15000) })).json();
-    const jwk = jwks.keys?.find((k: any) => k.kid === header.kid) ?? jwks.keys?.[0];
-    if (!jwk) throw new ProviderError('No signing key', 'jwks');
+    const response = await fetch(ep.jwks_uri, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new ProviderError('Signing keys unavailable', 'jwks', response.status);
+    const jwks: any = await response.json();
+    const jwk = Array.isArray(jwks?.keys) && typeof header?.kid === 'string' &&
+      jwks.keys.find((k: any) => k?.kid === header.kid && (!k.use || k.use === 'sig') &&
+        (!k.alg || k.alg === header.alg) && (header.alg === 'RS256' ? k.kty === 'RSA' : k.kty === 'EC' && k.crv === 'P-256'));
+    if (!jwk) throw new ProviderError('No matching signing key', 'jwks');
     const key = crypto.createPublicKey({ key: jwk, format: 'jwk' });
     const alg = header.alg === 'RS256' ? 'RSA-SHA256' : header.alg === 'ES256' ? 'SHA256' : null;
     if (!alg) throw new ProviderError(`Unsupported id_token alg ${header.alg}`, 'alg');
     const ok = crypto.verify(alg, Buffer.from(`${h}.${p}`), header.alg === 'ES256' ? { key, dsaEncoding: 'ieee-p1363' } : key, Buffer.from(sig, 'base64url'));
     if (!ok) throw new ProviderError('id_token signature invalid', 'sig');
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (claims.iss !== ep.issuer) throw new ProviderError('id_token issuer mismatch', 'iss');
-    if (!aud.includes(clientId)) throw new ProviderError('id_token audience mismatch', 'aud');
-    if (claims.exp * 1000 < Date.now()) throw new ProviderError('id_token expired', 'exp');
+    if (!claims?.sub || typeof claims.sub !== 'string' || claims.iss !== ISSUER) throw new ProviderError('id_token issuer mismatch', 'iss');
+    if (!aud.includes(clientId) || ((aud.length > 1 || claims.azp !== undefined) && claims.azp !== clientId)) throw new ProviderError('id_token audience mismatch', 'aud');
+    if (!Number.isFinite(claims.exp) || claims.exp <= Date.now() / 1000) throw new ProviderError('id_token expired', 'exp');
     if (claims.nonce !== nonce) throw new ProviderError('id_token nonce mismatch', 'nonce');
     return claims;
   }
@@ -260,7 +262,7 @@ export class ChatGPTProvider implements Provider {
     if (!s.refresh_token) throw new ProviderError('Please sign in again', 'signed-out');
     if (!this.refreshing) {
       this.refreshing = (async () => {
-        const ep = await this.endpoints();
+        const ep = endpoints;
         try {
           const tok = await this.tokenRequest(ep.token_endpoint, {
             grant_type: 'refresh_token',
@@ -345,12 +347,16 @@ function listen(): Promise<{ server: http.Server; port: number }> {
     .then((server) => ({ server, port: (server.address() as AddressInfo).port }));
 }
 
-function waitForCallback(server: http.Server, timeoutMs: number): Promise<URLSearchParams> {
+function waitForCallback(server: http.Server, state: string, timeoutMs: number): Promise<URLSearchParams> {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new ProviderError('Sign-in timed out', 'timeout')), timeoutMs);
+    server.once('close', () => clearTimeout(t));
     server.on('request', (req, res) => {
-      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-      if (url.pathname !== CALLBACK_PATH) {
+      const base = 'http://127.0.0.1';
+      const url = URL.parse(req.url ?? '/', base);
+      if (req.method !== 'GET' || !url || url.origin !== base || url.pathname !== CALLBACK_PATH ||
+          url.searchParams.get('state') !== state ||
+          !(url.searchParams.get('code') || url.searchParams.get('error'))) {
         res.writeHead(404).end();
         return;
       }

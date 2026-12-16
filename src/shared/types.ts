@@ -190,7 +190,7 @@ export interface EchoAPI {
   setSettings(patch: Partial<Settings>): Promise<Settings>;
   providerStatus(): Promise<ProviderStatus[]>;
   listModels(provider: ProviderId): Promise<{ id: string; label: string }[]>;
-  chatgptSignIn(): Promise<ProviderStatus>;
+  chatgptSignIn(approved: boolean): Promise<{ ok: boolean; status: ProviderStatus }>;
   chatgptSignOut(): Promise<void>;
   setApiKey(key: string, provider?: ProviderId, base?: string): Promise<ProviderStatus>;
   diagnosticReport(): Promise<Report>;

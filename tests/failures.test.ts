@@ -56,10 +56,10 @@ it('cannot restore a signed-out session during token refresh', async () => {
   const p = new ChatGPTProvider(s, async () => {}, () => true);
   let finish!: (response: Response) => void;
   const token = new Promise<Response>(resolve => { finish = resolve; });
-  const fetch = vi.fn().mockResolvedValueOnce(Response.json({})).mockReturnValueOnce(token);
+  const fetch = vi.fn().mockReturnValueOnce(token).mockResolvedValueOnce(new Response());
   vi.stubGlobal('fetch', fetch);
   const request = p.listModels();
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   await p.signOut();
   finish(Response.json({ access_token: 'new' }));
   await expect(request).rejects.toMatchObject({ code: 'signed-out' });

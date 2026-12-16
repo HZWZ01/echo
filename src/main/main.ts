@@ -137,14 +137,14 @@ else app.whenReady().then(() => {
       return [];
     }
   });
-  ipcMain.handle('chatgptSignIn', async () => {
+  ipcMain.handle('chatgptSignIn', async (_event, approved: boolean) => {
     const p = providers.chatgpt as ChatGPTProvider;
     try {
-      await p.signIn();
+      await p.signIn(approved);
     } catch (e: any) {
-      return { ...(await p.status()), detail: String(e?.message ?? e) };
+      return { ok: false, status: { ...(await p.status()), detail: String(e?.message ?? e) } };
     }
-    return p.status();
+    return { ok: true, status: await p.status() };
   });
   ipcMain.handle('chatgptSignOut', () => (providers.chatgpt as ChatGPTProvider).signOut());
   ipcMain.handle('setApiKey', (_e, key: string, id: ProviderId = 'openai-key', expectedBase?: string) => {

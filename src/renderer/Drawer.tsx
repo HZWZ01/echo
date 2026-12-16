@@ -324,9 +324,12 @@ export function Drawer(p: Props) {
                       <button disabled={busy} onClick={async () => {
                         setBusy(true);
                         try {
-                          if (!s.chatgptConsentAt) await p.patch({ chatgptConsentAt: Date.now() });
-                          await window.echo.chatgptSignIn();
-                        } finally { setBusy(false); await refresh(); }
+                          const result = await window.echo.chatgptSignIn(true);
+                          if (result.ok) {
+                            await p.patch({ chatgptConsentAt: Date.now() });
+                            await refresh();
+                          } else setStatus(rows => rows.map(row => row.id === 'chatgpt' ? result.status : row));
+                        } finally { setBusy(false); }
                       }}>
                         {busy ? tr("在浏览器中完成登录…", "Finish signing in via your browser…") : s.chatgptConsentAt ? tr("用 ChatGPT 登录", "Sign in with ChatGPT") : tr("同意并用 ChatGPT 登录", "Agree and sign in with ChatGPT")}
                       </button>
